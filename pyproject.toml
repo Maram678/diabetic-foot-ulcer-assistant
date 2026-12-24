@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "diabetic-foot-ulcer-assistant"
+version = "0.1.0"
+description = "Rafiqi: an Arabic patient-support web assistant for diabetic foot care (prototype)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=3.0",
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+    "pillow>=10.0",
+    "numpy>=1.23",
+]
+
+[project.optional-dependencies]
+# Needed to load the classifier in the app. The delivered app's environment pinned 2.12.0.
+model = ["tensorflow>=2.12,<2.16"]
+# Training saves a full EfficientNet model, which Keras 2.10-2.12 cannot serialise.
+train = [
+    "tensorflow>=2.13,<2.16",
+    "scikit-learn",
+    "pyyaml",
+    "matplotlib",
+    "opencv-python-headless",
+]
+serve = ["gunicorn>=21.2", "gevent>=23.9"]
+dev = ["pytest", "ruff", "scikit-learn", "pyyaml", "matplotlib", "nbformat"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rafiqi = ["templates/*.html"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["E", "W", "I"]

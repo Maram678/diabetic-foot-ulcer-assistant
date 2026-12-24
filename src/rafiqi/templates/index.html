@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفيق مريض السكري</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+        
+        :root {
+            --primary-color: #4F46E5;
+            --secondary-color: #818CF8;
+            --accent-color: #C7D2FE;
+            --background-color: #F5F3FF;
+            --message-user: #EEF2FF;
+            --message-bot: #ffffff;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--background-color);
+            background-image: 
+                radial-gradient(circle at 100% 100%, rgba(79, 70, 229, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 0% 0%, rgba(129, 140, 248, 0.1) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .chat-container {
+            height: calc(100vh - 220px);
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 80%;
+            margin: 12px;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: messageAppear 0.3s ease forwards;
+        }
+
+        .user-message {
+            background-color: var(--message-user);
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-message {
+            background-color: var(--message-bot);
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 15px;
+            background-color: var(--message-bot);
+            border-radius: 20px;
+            margin: 12px;
+            width: fit-content;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin-right: 3px;
+            background-color: var(--secondary-color);
+            border-radius: 50%;
+            animation: wave 1.3s linear infinite;
+        }
+
+        .header-gradient {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .custom-input {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .custom-input:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            transition: all 0.3s ease;
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        }
+
+        .camera-button {
+            color: var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .camera-button:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes wave {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+
+        @keyframes messageAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .message img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        /* تحسينات للتجاوب مع الشاشات الصغيرة */
+        @media (max-width: 640px) {
+            .message {
+                max-width: 90%;
+            }
+            .chat-container {
+                height: calc(100vh - 180px);
+            }
+        }
+
+        /* تنسيق محتوى الرسائل */
+        .message-content {
+            white-space: pre-line;
+            line-height: 1.6;
+        }
+        
+        .message-content h1,
+        .message-content h2,
+        .message-content h3 {
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .message-content ul,
+        .message-content ol {
+            margin: 0.5rem 1.5rem;
+            padding-right: 1rem;
+        }
+
+        .message-content li {
+            margin: 0.5rem 0;
+        }
+
+        .message-content p {
+            margin: 0.75rem 0;
+        }
+
+        .message-content strong {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .message-content hr {
+            margin: 1rem 0;
+            border: none;
+            border-top: 1px solid var(--accent-color);
+        }
+        
+        .message-content blockquote {
+            border-right: 3px solid var(--accent-color);
+            margin: 0.5rem 0;
+            padding: 0.5rem 1rem;
+            background-color: rgba(0,0,0,0.02);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden transform hover:shadow-2xl transition-all duration-300">
+            <div class="p-6 header-gradient text-white">
+                <h1 class="text-3xl font-bold text-center mb-2">رفيق مريض السكري</h1>
+                <p class="text-center text-lg opacity-90">مساعدك الشخصي للعناية بقدميك</p>
+            </div>
+            
+            <div class="chat-container overflow-y-auto p-4" id="chatContainer">
+                <div class="bot-message message">
+                    <i class="fas fa-robot ml-2 text-indigo-600"></i>
+                    مرحباً بك! أنا رفيقك الطبي المتخصص في مرض سكر القدم. كيف يمكنني مساعدتك اليوم؟
+                </div>
+                <div class="typing-indicator" id="typingIndicator">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+
+            <div class="border-t p-4 bg-gray-50">
+                <form id="chatForm" class="flex items-center space-x-4 space-x-reverse">
+                    <button type="button" id="imageUploadBtn" class="camera-button p-3 rounded-full hover:bg-gray-100 focus:outline-none">
+                        <i class="fas fa-camera text-xl"></i>
+                    </button>
+                    <input type="file" id="imageInput" accept="image/*" class="hidden">
+                    <input type="text" id="messageInput" 
+                           class="custom-input flex-1 p-4 rounded-xl focus:outline-none bg-white" 
+                           placeholder="اكتب رسالتك هنا...">
+                    <button type="submit" class="send-button text-white px-8 py-4 rounded-xl focus:outline-none flex items-center">
+                        <span class="ml-2">إرسال</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chatContext = [];
+        const chatContainer = document.getElementById('chatContainer');
+        const chatForm = document.getElementById('chatForm');
+        const messageInput = document.getElementById('messageInput');
+        const imageUploadBtn = document.getElementById('imageUploadBtn');
+        const imageInput = document.getElementById('imageInput');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        function formatMessage(content) {
+            // تحويل النص العادي إلى تنسيق HTML
+            const formattedContent = content
+                // تحويل النقاط إلى قائمة
+                .replace(/^[•*-]\s+/gm, '* ')
+                // تحويل الأرقام المتبوعة بنقطة إلى قائمة مرقمة
+                .replace(/^\d+\.\s+/gm, '1. ')
+                // تحويل العناوين
+                .replace(/^([^:\n]+):/gm, '### $1')
+                // تحويل النص المميز
+                .replace(/\*\*([^*]+)\*\*/g, '**$1**');
+
+            return marked.parse(formattedContent);
+        }
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            
+            if (isUser) {
+                messageDiv.textContent = content;
+            } else {
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                contentDiv.innerHTML = formatMessage(content);
+                messageDiv.appendChild(contentDiv);
+            }
+            
+            chatContainer.insertBefore(messageDiv, typingIndicator);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, true);
+            messageInput.value = '';
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        context: chatContext
+                    }),
+                });
+
+                const data = await response.json();
+                hideTypingIndicator();
+                addMessage(data.response);
+                
+                chatContext.push(
+                    { role: "user", content: message },
+                    { role: "assistant", content: data.response }
+                );
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage('عذراً، حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.');
+            }
+        });
+
+        imageUploadBtn.addEventListener('click', () => {
+            imageInput.click();
+        });
+
+        imageInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            showTypingIndicator();
+            addMessage('جاري تحليل الصورة...', true);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                hideTypingIndicator();
+                
+                if (data.error) {
+                    addMessage(data.error);
+                    return;
+                }
+
+                // تحديد ما إذا كان هناك إصابة بناءً على نسبة الثقة
+                const hasCondition = data.confidence > 0.5;
+                
+                if (!hasCondition) {
+                    // إذا لم تكن هناك إصابة
+                    addMessage(`✅ نتيجة التحليل: لا توجد علامات لإصابة في القدم. 
+                    
+استمر في العناية اليومية بقدميك واتبع إرشادات الوقاية الأساسية:
+• فحص يومي للقدمين
+• الحفاظ على نظافة القدمين
+• ارتداء أحذية مناسبة
+• المحافظة على مستويات السكر في الدم`);
+                } else {
+                    // في حالة وجود إصابة
+                    let severityText;
+                    if (data.confidence > 0.8) {
+                        severityText = "شديدة";
+                    } else if (data.confidence > 0.65) {
+                        severityText = "متوسطة";
+                    } else {
+                        severityText = "خفيفة";
+                    }
+
+                    const analysisMessage = `⚠️ نتيجة التحليل: تم رصد إصابة محتملة في القدم
+                    
+درجة الإصابة: ${severityText}
+${data.detailed_analysis}
+
+🏥 توصيات هامة:
+• يرجى مراجعة طبيبك في أقرب وقت ممكن
+• تجنب الضغط على منطقة الإصابة
+• الحفاظ على نظافة المنطقة المصابة
+• متابعة مستويات السكر في الدم بدقة`;
+
+                    addMessage(analysisMessage);
+                }
+
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage('عذراً، حدث خطأ في تحليل الصورة. يرجى المحاولة مرة أخرى.');
+            }
+        });
+
+        // تكوين marked.js
+        marked.setOptions({
+            breaks: true,
+            gfm: true,
+            headerIds: false
+        });
+    </script>
+</body>
+</html> 

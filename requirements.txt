@@ -1,0 +1,10 @@
+# Runtime dependencies of the web app, for hosts that install from requirements.txt.
+# Development and training extras are listed in pyproject.toml.
+flask>=3.0
+requests>=2.31
+python-dotenv>=1.0
+pillow>=10.0
+numpy>=1.23
+tensorflow>=2.12,<2.16
+gunicorn>=21.2
+gevent>=23.9

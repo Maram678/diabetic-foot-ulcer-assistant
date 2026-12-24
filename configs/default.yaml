@@ -1,0 +1,25 @@
+# Training settings. Values match the original Kaggle notebook unless a comment says otherwise.
+seed: 0
+
+data:
+  root: data/DFU/Patches     # one sub-folder per class: "Abnormal(Ulcer)", "Normal(Healthy skin)"
+  image_size: 224
+  batch_size: 32
+  val_size: 0.15             # original: 80/20 train/validation, no test set
+  test_size: 0.15
+
+model:
+  weights: imagenet
+  dropout: 0.4
+
+training:
+  epochs: 200                # upper bound; early stopping ends the run
+  learning_rate: 0.001
+  lr_factor: 0.1
+  lr_patience: 3             # original: 8, equal to the early-stopping patience
+  early_stopping_patience: 8
+  output_dir: outputs
+
+gradcam:
+  last_conv_layer: top_conv
+  threshold: 0.3
