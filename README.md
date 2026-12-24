@@ -271,3 +271,7 @@ The page template is byte-for-byte the delivered one, including its Arabic comme
 - Web app: refactored from a private repository of the delivered prototype.
 - Classifier used in the delivered app: trained separately with a transfer-learning notebook adapted from a public Kaggle template by the Kaggle user gpiosenka. That code is not mine and is not included. The training code in this repository is my own EfficientNetB0 notebook, cleaned up; it is not the run that produced the delivered model, and the results quoted above do not describe that model.
 - Dataset: `laithjj/diabetic-foot-ulcer-dfu` on Kaggle. Check its licence before use.
+
+## Licence
+
+Released under the [MIT License](LICENSE).
