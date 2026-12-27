@@ -1,0 +1,97 @@
+{
+  "model": "default/dfu_classifier.h5",
+  "predict_cli": [
+    {
+      "image": "Abnormal(Ulcer)/107.jpg",
+      "output": "ulcer (ulcer probability 0.9931)"
+    },
+    {
+      "image": "Abnormal(Ulcer)/121.jpg",
+      "output": "ulcer (ulcer probability 0.6952)"
+    },
+    {
+      "image": "Abnormal(Ulcer)/124.jpg",
+      "output": "ulcer (ulcer probability 0.9929)"
+    },
+    {
+      "image": "Normal(Healthy skin)/104.jpg",
+      "output": "healthy (ulcer probability 0.0000)"
+    },
+    {
+      "image": "Normal(Healthy skin)/112.jpg",
+      "output": "healthy (ulcer probability 0.0014)"
+    },
+    {
+      "image": "Normal(Healthy skin)/119.jpg",
+      "output": "healthy (ulcer probability 0.0000)"
+    }
+  ],
+  "flask_predict": [
+    {
+      "image": "Abnormal(Ulcer)/107.jpg",
+      "status": 200,
+      "json": {
+        "confidence": 0.9930803179740906,
+        "detailed_analysis": "",
+        "label": "ulcer",
+        "severity": "إصابة شديدة"
+      }
+    },
+    {
+      "image": "Abnormal(Ulcer)/121.jpg",
+      "status": 200,
+      "json": {
+        "confidence": 0.695224940776825,
+        "detailed_analysis": "",
+        "label": "ulcer",
+        "severity": "إصابة متوسطة"
+      }
+    },
+    {
+      "image": "Abnormal(Ulcer)/124.jpg",
+      "status": 200,
+      "json": {
+        "confidence": 0.9929123520851135,
+        "detailed_analysis": "",
+        "label": "ulcer",
+        "severity": "إصابة شديدة"
+      }
+    },
+    {
+      "image": "Normal(Healthy skin)/104.jpg",
+      "status": 200,
+      "json": {
+        "confidence": 9.973778105631936e-07,
+        "detailed_analysis": "",
+        "label": "healthy",
+        "severity": "لا توجد إصابة ظاهرة"
+      }
+    },
+    {
+      "image": "Normal(Healthy skin)/112.jpg",
+      "status": 200,
+      "json": {
+        "confidence": 0.001358455396257341,
+        "detailed_analysis": "",
+        "label": "healthy",
+        "severity": "لا توجد إصابة ظاهرة"
+      }
+    },
+    {
+      "image": "Normal(Healthy skin)/119.jpg",
+      "status": 200,
+      "json": {
+        "confidence": 3.586844468372874e-05,
+        "detailed_analysis": "",
+        "label": "healthy",
+        "severity": "لا توجد إصابة ظاهرة"
+      }
+    }
+  ],
+  "gunicorn": {
+    "GET /": "200",
+    "POST /predict": "{\"confidence\":0.9930803179740906,\"detailed_analysis\":\"\",\"label\":\"ulcer\",\"severity\":\"\\u0625\\u0635\\u0627\\u0628\\u0629 \\u0634\\u062f\\u064a\\u062f\\u0629\"}",
+    "POST /chat (no API key)": "200",
+    "log_tail": "[2026-12-27 19:38:50 +0000] [812] [INFO] Starting gunicorn 27.0.1\n[2026-12-27 19:38:50 +0000] [812] [INFO] Listening at: http://0.0.0.0:10000 (812)\n[2026-12-27 19:38:50 +0000] [812] [INFO] Using worker: gevent\n[2026-12-27 19:38:50 +0000] [813] [INFO] Booting worker with pid: 813\n[2026-12-27 19:38:50 +0000] [814] [INFO] Booting worker with pid: 814\n[2026-12-27 19:38:50 +0000] [815] [INFO] Booting worker with pid: 815\n[2026-12-27 19:38:50 +0000] [816] [INFO] Booting worker with pid: 816\n[2026-12-27 19:38:50 +0000] [812] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl\n2026-12-27 19:38:53,635 WARNING rafiqi.app: OPENROUTER_API_KEY is not set; chat and photo analysis will not work\n2026-12-27 19:38:53,714 WARNING rafiqi.app: OPENROUTER_API_KEY is not set; chat and photo analysis will not work\n2026-12-27 19:38:53,762 WARNING rafiqi.app: OPENROUTER_API_KEY is not set; chat and photo analysis will not work\n2026-12-27 19:38:53,797 WARNING rafiqi.app: OPENROUTER_API_KEY is not set; chat and photo analysis will not work\n2026-12-27 19:39:10,098 INFO rafiqi.classifier: Loading classifier from /kaggle/working/default/dfu_classifier.h5\n2026-12-27 19:39:13,782 INFO numexpr.utils: NumExpr defaulting to 4 threads.\n[2026-12-27 19:39:22 +0000] [812] [INFO] Handling signal: term"
+  }
+}

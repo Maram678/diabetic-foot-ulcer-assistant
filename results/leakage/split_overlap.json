@@ -1,0 +1,19 @@
+{
+  "default": {
+    "train_per_class": {
+      "Abnormal(Ulcer)": 358,
+      "Normal(Healthy skin)": 379
+    },
+    "val_per_class": {
+      "Abnormal(Ulcer)": 77,
+      "Normal(Healthy skin)": 82
+    },
+    "test_per_class": {
+      "Abnormal(Ulcer)": 77,
+      "Normal(Healthy skin)": 82
+    },
+    "test_with_group_in_train": 74,
+    "test_with_group_in_train_or_val": 83,
+    "test_size": 159
+  }
+}

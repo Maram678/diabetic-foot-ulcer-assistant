@@ -274,3 +274,14 @@ def test_history_of_two_phases_is_joined_with_phase_and_learning_rate():
     assert history["phase"] == ["head", "head", "fine_tune"]
     assert history["learning_rate"] == [1e-3, 1e-3, 1e-5]
     json.dumps(history)
+
+
+@pytest.mark.parametrize("name", ["grouped.yaml", "grouped_head_first.yaml"])
+def test_extra_configs_keep_the_model_and_use_the_committed_groups(name):
+    config = load_config(CONFIG_PATH.parent / name)
+    default = load_config(CONFIG_PATH)
+    assert config["model"] == default["model"]
+    assert config["data"]["split"] == "grouped"
+    groups_file = CONFIG_PATH.parents[1] / config["data"]["groups_file"]
+    assert groups_file.is_file()
+    check_training_settings(config["training"])

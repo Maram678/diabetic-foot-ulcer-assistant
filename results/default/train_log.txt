@@ -1,0 +1,26 @@
+{'train': 737, 'val': 159, 'test': 159} images per subset
+Downloading data from https://storage.googleapis.com/keras-applications/efficientnetb0_notop.h5
+
+Epoch 1/200
+24/24 - 172s - 7s/step - accuracy: 0.9064 - loss: 0.2616 - val_accuracy: 0.9686 - val_loss: 0.0888 - learning_rate: 0.0010
+Epoch 2/200
+24/24 - 121s - 5s/step - accuracy: 0.9701 - loss: 0.0987 - val_accuracy: 0.9623 - val_loss: 0.0810 - learning_rate: 0.0010
+Epoch 3/200
+24/24 - 113s - 5s/step - accuracy: 0.9715 - loss: 0.1012 - val_accuracy: 0.9937 - val_loss: 0.0262 - learning_rate: 0.0010
+Epoch 4/200
+24/24 - 111s - 5s/step - accuracy: 0.9837 - loss: 0.0365 - val_accuracy: 0.9874 - val_loss: 0.0387 - learning_rate: 0.0010
+Epoch 5/200
+24/24 - 112s - 5s/step - accuracy: 0.9796 - loss: 0.0541 - val_accuracy: 0.9623 - val_loss: 0.1015 - learning_rate: 0.0010
+Epoch 6/200
+24/24 - 112s - 5s/step - accuracy: 0.9837 - loss: 0.0459 - val_accuracy: 0.9560 - val_loss: 0.0661 - learning_rate: 0.0010
+Epoch 7/200
+24/24 - 113s - 5s/step - accuracy: 0.9905 - loss: 0.0294 - val_accuracy: 0.9623 - val_loss: 0.0533 - learning_rate: 1.0000e-04
+Epoch 8/200
+24/24 - 112s - 5s/step - accuracy: 0.9946 - loss: 0.0151 - val_accuracy: 0.9748 - val_loss: 0.0355 - learning_rate: 1.0000e-04
+Epoch 9/200
+24/24 - 112s - 5s/step - accuracy: 0.9973 - loss: 0.0072 - val_accuracy: 0.9811 - val_loss: 0.0361 - learning_rate: 1.0000e-04
+Epoch 10/200
+24/24 - 113s - 5s/step - accuracy: 0.9986 - loss: 0.0034 - val_accuracy: 0.9874 - val_loss: 0.0359 - learning_rate: 1.0000e-05
+Epoch 11/200
+24/24 - 114s - 5s/step - accuracy: 0.9919 - loss: 0.0175 - val_accuracy: 0.9874 - val_loss: 0.0426 - learning_rate: 1.0000e-05
+Best validation accuracy 0.9937; model saved to /kaggle/working/default/dfu_classifier.h5

@@ -1,0 +1,18 @@
+{
+  "label": "Documented configuration, per-patch stratified split",
+  "config": "configs/default.yaml",
+  "commit": "2b90c6b99cdfc7d39b125ba9c2ca584dbce1e817",
+  "date_utc": "2026-12-27 19:14",
+  "hardware": "Kaggle CPU kernel, 4 vCPU, no GPU",
+  "python": "3.13.18",
+  "tensorflow": "2.21.0",
+  "keras": "3.13.2",
+  "commands": [
+    "python -m rafiqi.training.train --config configs/default.yaml",
+    "python -m rafiqi.training.evaluate --config configs/default.yaml",
+    "python -m rafiqi.training.evaluate --config configs/default.yaml --split val",
+    "python -m rafiqi.training.gradcam --config configs/default.yaml"
+  ],
+  "note": "data.root, data.groups_file and training.output_dir were set to Kaggle paths; nothing else changed",
+  "train_seconds": 1318
+}

@@ -1,0 +1,33 @@
+# Grouped split as in grouped.yaml, with a training-only change: the new head is trained first
+# with the ImageNet backbone frozen, then the network is fine-tuned at a lower learning rate.
+# Model, data, augmentation and callbacks are unchanged.
+# A group joins near-identical patches and patches matched to the same source photo; see
+# scripts/build_patch_groups.py and the README section on leakage.
+seed: 0
+
+data:
+  root: data/DFU/Patches     # one sub-folder per class: "Abnormal(Ulcer)", "Normal(Healthy skin)"
+  image_size: 224
+  batch_size: 32
+  val_size: 0.15             # original: 80/20 train/validation, no test set
+  test_size: 0.15
+  split: grouped              # default.yaml splits per patch (stratified)
+  groups_file: results/leakage/patch_groups.csv
+
+model:
+  weights: imagenet
+  dropout: 0.4
+
+training:
+  epochs: 200                # upper bound; early stopping ends the run
+  learning_rate: 0.001        # head-only phase
+  warmup_epochs: 5            # epochs with the backbone frozen
+  fine_tune_learning_rate: 0.0001
+  lr_factor: 0.1
+  lr_patience: 3             # original: 8, equal to the early-stopping patience
+  early_stopping_patience: 8
+  output_dir: outputs/grouped_head_first
+
+gradcam:
+  last_conv_layer: top_conv
+  threshold: 0.3

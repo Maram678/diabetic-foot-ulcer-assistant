@@ -1,0 +1,32 @@
+{
+  "split": "test",
+  "num_images": 159,
+  "accuracy": 0.9685534591194969,
+  "weighted_precision": 0.9703607315838936,
+  "weighted_recall": 0.9685534591194969,
+  "weighted_f1": 0.9684910181106401,
+  "per_class": {
+    "Abnormal(Ulcer)": {
+      "precision": 1.0,
+      "recall": 0.935064935064935,
+      "f1": 0.9664429530201343,
+      "support": 77
+    },
+    "Normal(Healthy skin)": {
+      "precision": 0.9425287356321839,
+      "recall": 1.0,
+      "f1": 0.9704142011834319,
+      "support": 82
+    }
+  },
+  "confusion_matrix": [
+    [
+      72,
+      5
+    ],
+    [
+      0,
+      82
+    ]
+  ]
+}
