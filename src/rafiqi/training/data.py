@@ -78,6 +78,56 @@ def stratified_split(labels, val_size, test_size, seed):
     }
 
 
+def grouped_split(labels, groups, val_size, test_size, seed):
+    """Split indices into train/val/test so that no group is divided between two subsets.
+
+    `groups` gives one group id per image, for example the source photo of each patch. Whole
+    groups are assigned to the test part first and then to the validation part, with
+    StratifiedGroupKFold keeping the class balance as close to the overall one as the groups
+    allow. The fractions are therefore approximate: the test part is one of round(1/test_size)
+    folds, and the validation part one of round((1 - test_size)/val_size) folds of the rest.
+    """
+    from sklearn.model_selection import StratifiedGroupKFold
+
+    if not (0 < val_size < 1 and 0 < test_size < 1 and val_size + test_size < 1):
+        raise ValueError("val_size and test_size must be positive and sum to less than 1")
+    labels, groups = np.asarray(labels), np.asarray(groups)
+    if len(labels) != len(groups):
+        raise ValueError("labels and groups must have the same length")
+    indices = np.arange(len(labels))
+
+    def one_fold(subset, n_splits):
+        splitter = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+        rest, held_out = next(splitter.split(subset, labels[subset], groups[subset]))
+        return subset[rest], subset[held_out]
+
+    train_val, test = one_fold(indices, max(2, round(1 / test_size)))
+    train, val = one_fold(train_val, max(2, round((1 - test_size) / val_size)))
+    return {
+        "train": sorted(train.tolist()),
+        "val": sorted(val.tolist()),
+        "test": sorted(test.tolist()),
+    }
+
+
+def load_groups(path, paths):
+    """Read a CSV with the columns `path,group` and return the group of every listed image.
+
+    Fails when an image of the data folder has no group, so a stale file is noticed.
+    """
+    import csv
+
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"groups file not found: {path}")
+    with open(path, encoding="utf-8", newline="") as file:
+        mapping = {row["path"]: row["group"] for row in csv.DictReader(file)}
+    missing = [image for image in paths if image not in mapping]
+    if missing:
+        raise ValueError(f"{len(missing)} image(s) have no group in {path}, e.g. {missing[0]}")
+    return [mapping[image] for image in paths]
+
+
 def save_split(path, paths, labels, class_names, split, seed):
     """Write the file list of every subset so evaluation uses exactly the held-out images."""
     record = {

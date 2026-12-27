@@ -8,7 +8,9 @@ from rafiqi.training.data import (
     SPLIT_NAMES,
     build_dataset,
     check_class_names,
+    grouped_split,
     list_image_files,
+    load_groups,
     resolve_paths,
     save_split,
     stratified_split,
@@ -24,6 +26,17 @@ from rafiqi.training.utils import (
 MODEL_FILE = "dfu_classifier.h5"
 SPLIT_FILE = "split.json"
 HISTORY_FILE = "history.json"
+
+
+def make_split(data, paths, labels, seed):
+    """The per-image stratified split, or with `split: grouped` a split by source photo."""
+    method = data.get("split", "stratified")
+    if method == "stratified":
+        return stratified_split(labels, data["val_size"], data["test_size"], seed)
+    if method == "grouped":
+        groups = load_groups(data["groups_file"], paths)
+        return grouped_split(labels, groups, data["val_size"], data["test_size"], seed)
+    raise ValueError(f"unknown split method: {method!r} (use 'stratified' or 'grouped')")
 
 
 def build_callbacks(settings, model_path):
@@ -53,7 +66,7 @@ def train(config):
 
     paths, labels, class_names = list_image_files(data["root"])
     check_class_names(class_names)
-    split = stratified_split(labels, data["val_size"], data["test_size"], seed)
+    split = make_split(data, paths, labels, seed)
     output_dir = Path(settings["output_dir"])
     record = save_split(output_dir / SPLIT_FILE, paths, labels, class_names, split, seed)
     print({name: len(split[name]) for name in SPLIT_NAMES}, "images per subset")

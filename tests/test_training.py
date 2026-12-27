@@ -17,7 +17,9 @@ from PIL import Image
 from rafiqi.classifier import CLASS_NAMES, ULCER_INDEX
 from rafiqi.training.data import (
     check_class_names,
+    grouped_split,
     list_image_files,
+    load_groups,
     load_split,
     resolve_paths,
     save_split,
@@ -25,6 +27,7 @@ from rafiqi.training.data import (
 )
 from rafiqi.training.evaluate import compute_metrics, save_confusion_matrix
 from rafiqi.training.gradcam import default_test_image, draw_boxes, normalise_heatmap
+from rafiqi.training.train import make_split
 from rafiqi.training.utils import check_can_save_model, check_training_settings, load_config
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "configs" / "default.yaml"
@@ -224,3 +227,35 @@ def test_gradcam_defaults_to_an_ulcer_image_from_the_test_split(tmp_path):
     assert relative in record["splits"]["test"]["paths"]
     assert relative not in record["splits"]["train"]["paths"]
     assert relative.startswith(CLASS_NAMES[ULCER_INDEX])
+
+
+def test_grouped_split_keeps_every_group_in_one_subset():
+    rng = np.random.default_rng(0)
+    groups = [f"photo{index // 7}" for index in range(700)]  # 100 photos, 7 patches each
+    labels = [int(rng.random() < 0.5) for _ in groups]
+    split = grouped_split(labels, groups, val_size=0.15, test_size=0.15, seed=0)
+    train, val, test = (set(split[name]) for name in ("train", "val", "test"))
+    assert not (train & val) and not (train & test) and not (val & test)
+    assert train | val | test == set(range(len(labels)))
+    owners = {}
+    for name in ("train", "val", "test"):
+        for index in split[name]:
+            assert owners.setdefault(groups[index], name) == name
+    assert 0.10 < len(test) / len(labels) < 0.20
+    assert 0.10 < len(val) / len(labels) < 0.20
+    assert split == grouped_split(labels, groups, 0.15, 0.15, seed=0)
+
+
+def test_groups_file_must_cover_every_image(tmp_path):
+    path = tmp_path / "groups.csv"
+    path.write_text("path,group\na/1.jpg,p1\na/2.jpg,p1\nb/1.jpg,p2\n", encoding="utf-8")
+    assert load_groups(path, ["a/2.jpg", "b/1.jpg"]) == ["p1", "p2"]
+    with pytest.raises(ValueError, match="no group"):
+        load_groups(path, ["a/1.jpg", "b/9.jpg"])
+    with pytest.raises(FileNotFoundError):
+        load_groups(tmp_path / "absent.csv", [])
+
+
+def test_unknown_split_method_is_refused():
+    with pytest.raises(ValueError, match="unknown split"):
+        make_split({"split": "random", "val_size": 0.15, "test_size": 0.15}, [], [], 0)
