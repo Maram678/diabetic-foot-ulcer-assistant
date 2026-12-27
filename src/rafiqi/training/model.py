@@ -34,7 +34,7 @@ def build_model(image_size=224, num_classes=2, dropout=0.4, learning_rate=1e-3, 
     )
 
     x = layers.GlobalAveragePooling2D(name="avg_pool")(backbone.output)
-    x = layers.BatchNormalization()(x)
+    x = layers.BatchNormalization(name="head_batch_norm")(x)
     x = layers.Dropout(dropout, name="top_dropout")(x)
     # Softmax matches SparseCategoricalCrossentropy, which expects probabilities that sum to 1.
     outputs = layers.Dense(num_classes, activation="softmax", name="pred")(x)

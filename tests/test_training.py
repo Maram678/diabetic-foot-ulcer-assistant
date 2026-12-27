@@ -27,7 +27,7 @@ from rafiqi.training.data import (
 )
 from rafiqi.training.evaluate import compute_metrics, save_confusion_matrix
 from rafiqi.training.gradcam import default_test_image, draw_boxes, normalise_heatmap
-from rafiqi.training.train import make_split
+from rafiqi.training.train import append_history, make_split
 from rafiqi.training.utils import check_can_save_model, check_training_settings, load_config
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "configs" / "default.yaml"
@@ -259,3 +259,18 @@ def test_groups_file_must_cover_every_image(tmp_path):
 def test_unknown_split_method_is_refused():
     with pytest.raises(ValueError, match="unknown split"):
         make_split({"split": "random", "val_size": 0.15, "test_size": 0.15}, [], [], 0)
+
+
+def test_history_of_two_phases_is_joined_with_phase_and_learning_rate():
+    history = {}
+    append_history(history, {"loss": [1.0, 0.8], "val_accuracy": [0.5, 0.6]}, "head", 1e-3)
+    append_history(
+        history,
+        {"loss": [0.5], "val_accuracy": [0.9], "learning_rate": [1e-5]},
+        "fine_tune",
+        1e-4,
+    )
+    assert history["loss"] == [1.0, 0.8, 0.5]
+    assert history["phase"] == ["head", "head", "fine_tune"]
+    assert history["learning_rate"] == [1e-3, 1e-3, 1e-5]
+    json.dumps(history)

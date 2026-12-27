@@ -26,6 +26,8 @@ from rafiqi.training.utils import (
 MODEL_FILE = "dfu_classifier.h5"
 SPLIT_FILE = "split.json"
 HISTORY_FILE = "history.json"
+# Names of the classification-head layers created in model.build_model.
+HEAD_LAYERS = ("avg_pool", "head_batch_norm", "top_dropout", "pred")
 
 
 def make_split(data, paths, labels, seed):
@@ -56,12 +58,59 @@ def build_callbacks(settings, model_path):
     ]
 
 
+def set_backbone_trainable(model, trainable):
+    """Freeze or unfreeze every layer except the classification head.
+
+    Batch-normalisation layers of the backbone stay frozen when it is unfrozen, as the Keras
+    EfficientNet fine-tuning example recommends for small datasets.
+    """
+    from tensorflow.keras import layers
+
+    for layer in model.layers:
+        if layer.name in HEAD_LAYERS:
+            layer.trainable = True
+        elif isinstance(layer, layers.BatchNormalization):
+            layer.trainable = False
+        else:
+            layer.trainable = trainable
+
+
+def compile_model(model, learning_rate):
+    """Compile with the optimiser and loss of the original notebook at a given learning rate."""
+    import tensorflow as tf
+
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),
+        loss=tf.keras.losses.SparseCategoricalCrossentropy(),
+        metrics=["accuracy"],
+    )
+
+
+def append_history(history, new, phase, learning_rate):
+    """Add the epochs of one `fit` call to a history dict, with their phase and learning rate.
+
+    Keras logs the learning rate only when a callback changes it, so the starting rate of the
+    phase is filled in when it is missing.
+    """
+    epochs = len(new["loss"])
+    for name, values in new.items():
+        if name in ("lr", "learning_rate"):
+            continue
+        history.setdefault(name, []).extend(float(value) for value in values)
+    rates = new.get("learning_rate", new.get("lr", [learning_rate] * epochs))
+    history.setdefault("learning_rate", []).extend(float(value) for value in rates)
+    history.setdefault("phase", []).extend([phase] * epochs)
+    return history
+
+
 def train(config):
     """Split the data, train with early stopping and save the best model, split and history."""
     import tensorflow as tf
 
     data, settings, seed = config["data"], config["training"], config["seed"]
     check_training_settings(settings)
+    if settings.get("warmup_epochs", 0) and "fine_tune_learning_rate" not in settings:
+        raise ValueError("warmup_epochs needs fine_tune_learning_rate in the training settings")
     check_can_save_model(tf.__version__)
 
     paths, labels, class_names = list_image_files(data["root"])
@@ -91,6 +140,22 @@ def train(config):
         weights=config["model"]["weights"],
     )
     model_path = output_dir / MODEL_FILE
+    history = {}
+    warmup_epochs = settings.get("warmup_epochs", 0)
+    if warmup_epochs:
+        # Optional first phase: train only the new head while the ImageNet backbone is frozen,
+        # then fine-tune the whole network at `fine_tune_learning_rate`.
+        set_backbone_trainable(model, False)
+        compile_model(model, settings["learning_rate"])
+        warmup = model.fit(
+            datasets["train"],
+            validation_data=datasets["val"],
+            epochs=warmup_epochs,
+            verbose=2,
+        )
+        append_history(history, warmup.history, "head", settings["learning_rate"])
+        set_backbone_trainable(model, True)
+        compile_model(model, settings["fine_tune_learning_rate"])
     fit = model.fit(
         datasets["train"],
         validation_data=datasets["val"],
@@ -98,10 +163,10 @@ def train(config):
         callbacks=build_callbacks(settings, model_path),
         verbose=2,
     )
-
-    history = {name: [float(value) for value in values] for name, values in fit.history.items()}
+    final_rate = settings["fine_tune_learning_rate"] if warmup_epochs else settings["learning_rate"]
+    append_history(history, fit.history, "fine_tune" if warmup_epochs else "all", final_rate)
     (output_dir / HISTORY_FILE).write_text(json.dumps(history, indent=2), encoding="utf-8")
-    best = max(history["val_accuracy"])
+    best = max(float(value) for value in fit.history["val_accuracy"])
     print(f"Best validation accuracy {best:.4f}; model saved to {model_path}")
     return history
 
